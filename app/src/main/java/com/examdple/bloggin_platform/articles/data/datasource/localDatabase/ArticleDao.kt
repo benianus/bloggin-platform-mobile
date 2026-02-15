@@ -28,6 +28,9 @@ interface ArticleDao {
     @Update(entity = ArticleEntity::class)
     suspend fun update(article: ArticleEditEntity)
 
+    @Update(entity = ArticleEntity::class)
+    suspend fun updateAllFavorites(articles: List<ArticleEntity>)
+
     @Delete
     suspend fun delete(article: ArticleEntity)
 

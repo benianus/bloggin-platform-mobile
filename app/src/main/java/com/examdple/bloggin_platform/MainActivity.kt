@@ -27,8 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.window.Popup
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -207,13 +205,14 @@ fun BloggingPlatformAppNavHost(
     ) {
         Destinations.entries.forEach { destination ->
             composable(destination.route) {
+                val articlesViewModel: ArticlesViewModel = koinViewModel()
+                val uiState by articlesViewModel.uiState.collectAsState()
                 when (destination) {
                     Destinations.HOME -> {
-                        val viewModel: ArticlesViewModel = koinViewModel()
-                        val uiState by viewModel.uiState.collectAsState()
+
                         ArticlesScreen(
                             navController = navController,
-                            viewModel = viewModel,
+                            viewModel = articlesViewModel,
                             uiState = uiState,
                             modifier = modifier,
                         ) { articleId ->
@@ -228,7 +227,9 @@ fun BloggingPlatformAppNavHost(
                         val uiState by viewModel.uiState.collectAsState()
 
                         ArticlesFavoriteScreen(
+                            navController = navController,
                             viewModel = viewModel,
+                            articlesViewModel = articlesViewModel,
                             uiState = uiState,
                             modifier = modifier
                         ) { articleId ->

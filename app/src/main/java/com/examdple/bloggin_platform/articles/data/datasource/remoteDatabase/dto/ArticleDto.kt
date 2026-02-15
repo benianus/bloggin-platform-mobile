@@ -1,7 +1,7 @@
 package com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto
 
 data class GlobalResponse<T>(
-    val data: List<T>?,
+    val data: Any?,
     val status: String?,
     val errors: List<ErrorItem>?
 )

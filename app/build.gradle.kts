@@ -55,6 +55,7 @@ dependencies {
      * material design 3
      * google fonts
      */
+    implementation("org.slf4j:slf4j-android:1.7.36")
 
     // material design 3
     implementation(libs.androidx.material3)
@@ -83,8 +84,8 @@ dependencies {
     implementation(libs.ktor.client.logging)
     implementation(libs.ktor.kotlin.serialization.json)
     implementation(libs.ktor.kotlin.serialization.gson)
-    implementation("io.ktor:ktor-serialization-jackson:3.3.0")
-    
+    implementation(libs.ktor.kotlin.serialization.jackson)
+
     // navigation
     implementation(libs.androidx.navigation.compose)
 

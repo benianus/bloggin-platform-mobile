@@ -3,7 +3,10 @@ package com.examdple.bloggin_platform.core.util
 import com.examdple.bloggin_platform.articles.data.datasource.localDatabase.entity.ArticleEditEntity
 import com.examdple.bloggin_platform.articles.data.datasource.localDatabase.entity.ArticleEntity
 import com.examdple.bloggin_platform.articles.data.datasource.localDatabase.entity.ArticleFavoriteEntity
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleCreateDto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleIsFavoriteUpdateDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleUpdateDto
 import com.examdple.bloggin_platform.articles.domain.model.Article
 
 fun ArticleDto.toModel() =
@@ -65,3 +68,23 @@ fun ArticleDto.toEntity() =
         updatedAt = updatedAt,
         userId = userId
     )
+
+fun Article.toCreateDto(): ArticleCreateDto {
+    return ArticleCreateDto(
+        title = this.title,
+        content = this.content
+    )
+}
+
+fun Article.toUpdateDto(): ArticleUpdateDto =
+    ArticleUpdateDto(
+        title = this.title,
+        content = this.content
+    )
+
+fun Article.toUpdateFavoriteDto(): ArticleIsFavoriteUpdateDto =
+    ArticleIsFavoriteUpdateDto(
+        isFavorite = !isFavorite
+    )
+
+
