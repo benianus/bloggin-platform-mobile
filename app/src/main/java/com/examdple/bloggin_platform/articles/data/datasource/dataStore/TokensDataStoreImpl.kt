@@ -1,0 +1,60 @@
+package com.examdple.bloggin_platform.articles.data.datasource.dataStore
+
+import android.util.Log
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import okio.IOException
+
+class TokensDataStoreImpl(
+    private val dataStore: DataStore<Preferences>
+) : TokensDataStore {
+    companion object {
+        val ACCESS_TOKEN = stringPreferencesKey("access_token")
+        val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        const val TAG = "tokens_data_store"
+    }
+
+    override suspend fun getAccessToken(): String = dataStore.data
+        .catch {
+            if (it is IOException) {
+                Log.i(TAG, "Error reading preferences")
+                emit(emptyPreferences())
+            } else {
+                it
+            }
+        }.map { preferences ->
+            preferences[ACCESS_TOKEN] ?: ""
+        }.first()
+
+    override suspend fun getRefreshToken(): String = dataStore.data
+        .catch {
+            if (it is IOException) {
+                Log.i(TAG, "Error reading preferences")
+                emit(emptyPreferences())
+            } else {
+                it
+            }
+        }.map { preferences ->
+            preferences[REFRESH_TOKEN] ?: ""
+        }.first()
+
+    override suspend fun saveTokens(accessToken: String, refreshToke: String) {
+        dataStore.edit { preferences ->
+            preferences[ACCESS_TOKEN] = accessToken
+            preferences[REFRESH_TOKEN] = refreshToke
+        }
+    }
+
+    override suspend fun removeTokens() {
+        dataStore.edit { preferences ->
+            preferences.remove(ACCESS_TOKEN)
+            preferences.remove(REFRESH_TOKEN)
+        }
+    }
+}

@@ -4,6 +4,7 @@ import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleDto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleIsFavoriteUpdateDto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleUpdateDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.GlobalResponse
 import com.examdple.bloggin_platform.core.util.BASE_URL
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -12,14 +13,18 @@ import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 
 class ArticleApiServiceImpl(
-    private val httpClient: HttpClient
+    private val client: HttpClient
 ) : ArticleApiService {
     override suspend fun findAll(): List<ArticleDto>? {
         return try {
-            val response = httpClient.get("${BASE_URL}/articles")
-            response.body()
+            val response = client.get("${BASE_URL}/articles") {
+                contentType(ContentType.Application.Json)
+            }
+            response.body<GlobalResponse<List<ArticleDto>>>().data
         } catch (e: Exception) {
             e.printStackTrace()
             null
@@ -28,7 +33,7 @@ class ArticleApiServiceImpl(
 
     override suspend fun findById(id: String): ArticleDto? {
         return try {
-            val response = httpClient.get("${BASE_URL}/articles/${id}")
+            val response = client.get("${BASE_URL}/articles/${id}")
             response.body()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -38,7 +43,8 @@ class ArticleApiServiceImpl(
 
     override suspend fun save(article: ArticleCreateDto) {
         try {
-            val response = httpClient.post("${BASE_URL}/articles") {
+            val response = client.post("${BASE_URL}/articles") {
+                contentType(ContentType.Application.Json)
                 setBody(article)
             }
             response.body()
@@ -49,19 +55,21 @@ class ArticleApiServiceImpl(
 
     override suspend fun update(article: ArticleUpdateDto, id: String) {
         try {
-            val response = httpClient.put("${BASE_URL}/articles/${id}") {
+            val response = client.put("${BASE_URL}/articles/${id}") {
+                contentType(ContentType.Application.Json)
                 setBody(article)
             }
             response.body()
         } catch (e: Exception) {
             e.printStackTrace()
-            null
         }
     }
 
     override suspend fun delete(id: String) {
         try {
-            val response = httpClient.delete("${BASE_URL}/articles/${id}")
+            val response = client.delete("${BASE_URL}/articles/${id}") {
+                contentType(ContentType.Application.Json)
+            }
             response.body()
         } catch (e: Exception) {
             e.printStackTrace()
@@ -74,7 +82,8 @@ class ArticleApiServiceImpl(
     ) {
         try {
             val response =
-                httpClient.put("${BASE_URL}/articles/${id}/is-favorite") {
+                client.put("${BASE_URL}/articles/${id}/is-favorite") {
+                    contentType(ContentType.Application.Json)
                     setBody(article)
                 }
             response.body()

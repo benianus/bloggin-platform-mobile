@@ -1,11 +1,5 @@
 package com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto
 
-data class GlobalResponse<T>(
-    val data: Any?,
-    val status: String?,
-    val errors: List<ErrorItem>?
-)
-
 data class ArticleDto(
     val id: String,
     val title: String,
@@ -15,5 +9,3 @@ data class ArticleDto(
     val updatedAt: String,
     val userId: String
 )
-
-data class ErrorItem(val message: String?)

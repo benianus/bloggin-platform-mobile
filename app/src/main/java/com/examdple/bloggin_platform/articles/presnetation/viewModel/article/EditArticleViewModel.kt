@@ -83,7 +83,7 @@ class EditArticleViewModel(
     fun updateArticle(article: Article) {
         viewModelScope.launch(dispatcher + coroutineErrorHandler) {
             try {
-                articleService.save(article)
+                articleService.update(article)
             } catch (e: Exception) {
                 e.printStackTrace()
                 _uiState.update {

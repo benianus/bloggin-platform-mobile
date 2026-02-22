@@ -17,7 +17,7 @@ class BloggingPlatformApplication : Application() {
             analytics()
             modules(
                 appModule(this@BloggingPlatformApplication),
-                coroutinesDispatchersModule()
+                coroutinesDispatchersModule(),
             )
         }
     }

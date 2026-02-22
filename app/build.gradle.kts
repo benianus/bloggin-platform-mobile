@@ -52,10 +52,14 @@ dependencies {
      * koin
      * room
      * coil
+     * datastore
      * material design 3
      * google fonts
      */
     implementation("org.slf4j:slf4j-android:1.7.36")
+
+    // dataStore
+    implementation(libs.androidx.datastore.preferences)
 
     // material design 3
     implementation(libs.androidx.material3)
@@ -85,7 +89,7 @@ dependencies {
     implementation(libs.ktor.kotlin.serialization.json)
     implementation(libs.ktor.kotlin.serialization.gson)
     implementation(libs.ktor.kotlin.serialization.jackson)
-
+    implementation(libs.ktor.client.auth)
     // navigation
     implementation(libs.androidx.navigation.compose)
 

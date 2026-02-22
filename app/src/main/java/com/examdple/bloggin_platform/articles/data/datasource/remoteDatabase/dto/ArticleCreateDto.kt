@@ -2,5 +2,5 @@ package com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dt
 
 data class ArticleCreateDto(
     val title: String,
-    val content: String
+    val content: String,
 )

@@ -1,4 +1,4 @@
-package com.examdple.bloggin_platform.core.util
+package com.examdple.bloggin_platform.core.mapper
 
 import com.examdple.bloggin_platform.articles.data.datasource.localDatabase.entity.ArticleEditEntity
 import com.examdple.bloggin_platform.articles.data.datasource.localDatabase.entity.ArticleEntity

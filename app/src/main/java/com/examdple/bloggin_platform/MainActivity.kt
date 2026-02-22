@@ -3,6 +3,7 @@
 package com.examdple.bloggin_platform
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -27,7 +28,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptions
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -46,41 +49,49 @@ import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.Art
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.CreateArticleViewModel
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.EditArticleViewModel
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.FavoriteArticlesViewModel
+import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.LoginViewModel
 import com.examdple.bloggin_platform.core.theme.BloggingPlatformTheme
+import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.compose.viewmodel.koinViewModel
+import kotlin.math.log
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
+    val loginViewModel: LoginViewModel by viewModel()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             BloggingPlatformTheme {
+
                 val navController = rememberNavController()
-                val startDestination = Destinations.HOME
+                val navBarStartDestination = Destinations.HOME
+                val startDestination = Routes.LOGIN_SCREEN
                 val navBackStackEntry
                         by navController.currentBackStackEntryAsState()
                 val isHomeScreen =
-                    navBackStackEntry?.destination?.route == startDestination.route
+                    navBackStackEntry?.destination?.route == navBarStartDestination.route
                 val isFavoritesScreen =
                     navBackStackEntry?.destination?.route == Destinations.FAVORITES.route
                 val isCreateScreen =
                     navBackStackEntry?.destination?.route == Routes.ARTICLE_CREATE_SCREEN.name
+                val isLoginScreen =
+                    navBackStackEntry?.destination?.route == Routes.LOGIN_SCREEN.name
 
                 Scaffold(
                     topBar = {
-                        ArticlesTopAppBar(
+                        if (!isLoginScreen) ArticlesTopAppBar(
                             navController = navController,
                             isHomeScreen = isHomeScreen,
                             isCreateScreen = isCreateScreen
                         )
                     },
                     bottomBar = {
-                        ArticlesNavigationBar(
+                        if (!isLoginScreen) ArticlesNavigationBar(
                             navController = navController,
                             isHomeScreen = isHomeScreen,
                             isFavoritesScreen = isFavoritesScreen,
-                            startDestination = startDestination
+                            startDestination = navBarStartDestination,
                         )
                     },
                     modifier = Modifier.fillMaxSize()
@@ -106,10 +117,9 @@ fun ArticlesNavigationBar(
     isHomeScreen: Boolean,
     isFavoritesScreen: Boolean,
     startDestination: Destinations,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var selectedIndex by remember { mutableIntStateOf(startDestination.ordinal) }
-    var selected by remember { mutableStateOf(false) }
 
     NavigationBar(
         modifier = modifier,
@@ -180,11 +190,11 @@ fun ArticlesTopAppBar(
                  */
                 IconButton(
                     onClick = {
-
+                        navController.navigate(Routes.LOGIN_SCREEN.name)
                     }
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.baseline_search_24),
+                        painter = painterResource(R.drawable.baseline_logout_24),
                         contentDescription = stringResource(R.string.search)
                     )
                 }
@@ -196,24 +206,26 @@ fun ArticlesTopAppBar(
 @Composable
 fun BloggingPlatformAppNavHost(
     navController: NavHostController,
-    startDestination: Destinations,
+    startDestination: Routes,
     modifier: Modifier = Modifier
 ) {
+    val loginViewModel = koinViewModel<LoginViewModel>()
+    val loginScreenUiState by loginViewModel.uiState.collectAsState()
+
     NavHost(
         navController = navController,
-        startDestination = startDestination.route
+        startDestination = startDestination.name
     ) {
         Destinations.entries.forEach { destination ->
             composable(destination.route) {
                 val articlesViewModel: ArticlesViewModel = koinViewModel()
-                val uiState by articlesViewModel.uiState.collectAsState()
+                val articlesScreenUiState by articlesViewModel.uiState.collectAsState()
                 when (destination) {
                     Destinations.HOME -> {
-
                         ArticlesScreen(
                             navController = navController,
                             viewModel = articlesViewModel,
-                            uiState = uiState,
+                            uiState = articlesScreenUiState,
                             modifier = modifier,
                         ) { articleId ->
                             navController.navigate(
@@ -223,14 +235,14 @@ fun BloggingPlatformAppNavHost(
                     }
 
                     Destinations.FAVORITES -> {
-                        val viewModel: FavoriteArticlesViewModel = koinViewModel()
-                        val uiState by viewModel.uiState.collectAsState()
+                        val favoriteArticlesViewModel: FavoriteArticlesViewModel = koinViewModel()
+                        val favoriteArticlesScreenUiState by favoriteArticlesViewModel.uiState.collectAsState()
 
                         ArticlesFavoriteScreen(
                             navController = navController,
-                            viewModel = viewModel,
+                            viewModel = favoriteArticlesViewModel,
                             articlesViewModel = articlesViewModel,
-                            uiState = uiState,
+                            uiState = favoriteArticlesScreenUiState,
                             modifier = modifier
                         ) { articleId ->
                             navController.navigate(
@@ -250,23 +262,23 @@ fun BloggingPlatformAppNavHost(
                 }
             )
         ) {
-            val viewModel: ArticleDetailsViewModel = koinViewModel()
-            val uiState by viewModel.uiState.collectAsState()
+            val articleDetailsViewModel: ArticleDetailsViewModel = koinViewModel()
+            val articleDetailsScreenUiState by articleDetailsViewModel.uiState.collectAsState()
 
             ArticleDetailsScreen(
-                uiState = uiState,
+                uiState = articleDetailsScreenUiState,
                 modifier = modifier
             )
         }
 
         composable(Routes.ARTICLE_CREATE_SCREEN.name) {
-            val viewModel = koinViewModel<CreateArticleViewModel>()
-            val uiState by viewModel.uiState.collectAsState()
+            val createArticleViewModel = koinViewModel<CreateArticleViewModel>()
+            val createArticleScreenUiState by createArticleViewModel.uiState.collectAsState()
 
             ArticleCreateScreen(
                 navController = navController,
-                viewModel = viewModel,
-                uiState = uiState,
+                viewModel = createArticleViewModel,
+                uiState = createArticleScreenUiState,
                 modifier = modifier
             )
         }
@@ -281,19 +293,24 @@ fun BloggingPlatformAppNavHost(
                 }
             )
         ) {
-            val viewModel = koinViewModel<EditArticleViewModel>()
-            val uiState by viewModel.uiState.collectAsState()
+            val editArticleViewModel = koinViewModel<EditArticleViewModel>()
+            val editArticleScreenUiState by editArticleViewModel.uiState.collectAsState()
 
             ArticleEditScreen(
                 navController = navController,
-                viewModel = viewModel,
-                uiState = uiState,
+                viewModel = editArticleViewModel,
+                uiState = editArticleScreenUiState,
                 modifier = modifier
             )
         }
 
         composable(Routes.LOGIN_SCREEN.name) {
-            LoginScreen()
+            LoginScreen(
+                navController = navController,
+                viewModel = loginViewModel,
+                uiState = loginScreenUiState,
+                modifier = modifier
+            )
         }
 
         composable(Routes.REGISTER_SCREEN.name) {
