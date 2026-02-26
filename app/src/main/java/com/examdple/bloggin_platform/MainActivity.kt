@@ -19,18 +19,16 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
-import androidx.navigation.NavOptions
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -49,11 +47,12 @@ import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.Art
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.CreateArticleViewModel
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.EditArticleViewModel
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.FavoriteArticlesViewModel
+import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.AuthState
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.LoginViewModel
+import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.RegisterViewModel
 import com.examdple.bloggin_platform.core.theme.BloggingPlatformTheme
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.compose.viewmodel.koinViewModel
-import kotlin.math.log
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
@@ -66,7 +65,7 @@ class MainActivity : ComponentActivity() {
 
                 val navController = rememberNavController()
                 val navBarStartDestination = Destinations.HOME
-                val startDestination = Routes.LOGIN_SCREEN
+                val startDestination = Routes.ROOT
                 val navBackStackEntry
                         by navController.currentBackStackEntryAsState()
                 val isHomeScreen =
@@ -77,17 +76,20 @@ class MainActivity : ComponentActivity() {
                     navBackStackEntry?.destination?.route == Routes.ARTICLE_CREATE_SCREEN.name
                 val isLoginScreen =
                     navBackStackEntry?.destination?.route == Routes.LOGIN_SCREEN.name
+                val isRegisterScreen =
+                    navBackStackEntry?.destination?.route == Routes.REGISTER_SCREEN.name
 
                 Scaffold(
                     topBar = {
-                        if (!isLoginScreen) ArticlesTopAppBar(
+                        if (!isLoginScreen && !isRegisterScreen) ArticlesTopAppBar(
+                            loginViewModel = loginViewModel,
                             navController = navController,
                             isHomeScreen = isHomeScreen,
                             isCreateScreen = isCreateScreen
                         )
                     },
                     bottomBar = {
-                        if (!isLoginScreen) ArticlesNavigationBar(
+                        if (!isLoginScreen && !isRegisterScreen) ArticlesNavigationBar(
                             navController = navController,
                             isHomeScreen = isHomeScreen,
                             isFavoritesScreen = isFavoritesScreen,
@@ -97,6 +99,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize()
                 ) { innerPadding ->
                     BloggingPlatformAppNavHost(
+                        loginViewModel = loginViewModel,
                         navController = navController,
                         startDestination = startDestination,
                         modifier = Modifier
@@ -146,6 +149,7 @@ fun ArticlesNavigationBar(
 
 @Composable
 fun ArticlesTopAppBar(
+    loginViewModel: LoginViewModel,
     navController: NavHostController,
     isHomeScreen: Boolean,
     isCreateScreen: Boolean,
@@ -176,9 +180,7 @@ fun ArticlesTopAppBar(
                  * add button
                  */
                 IconButton(
-                    onClick = {
-                        navController.navigate(Routes.ARTICLE_CREATE_SCREEN.name)
-                    }
+                    onClick = { navController.navigate(Routes.ARTICLE_CREATE_SCREEN.name) }
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.baseline_add_24),
@@ -186,16 +188,16 @@ fun ArticlesTopAppBar(
                     )
                 }
                 /**
-                 * search button
+                 * logout button
                  */
                 IconButton(
                     onClick = {
-                        navController.navigate(Routes.LOGIN_SCREEN.name)
+                        loginViewModel.logout()
                     }
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.baseline_logout_24),
-                        contentDescription = stringResource(R.string.search)
+                        contentDescription = stringResource(R.string.logout)
                     )
                 }
             }
@@ -205,21 +207,46 @@ fun ArticlesTopAppBar(
 
 @Composable
 fun BloggingPlatformAppNavHost(
+    loginViewModel: LoginViewModel,
     navController: NavHostController,
     startDestination: Routes,
     modifier: Modifier = Modifier
 ) {
-    val loginViewModel = koinViewModel<LoginViewModel>()
+    val authState by loginViewModel.authState.collectAsState()
     val loginScreenUiState by loginViewModel.uiState.collectAsState()
+    val articlesViewModel: ArticlesViewModel = koinViewModel()
+    val articlesScreenUiState by articlesViewModel.uiState.collectAsState()
+
+    // after logout launch
+    RootGraphRedirection(authState, navController, startDestination)
 
     NavHost(
         navController = navController,
         startDestination = startDestination.name
     ) {
+
+        composable(startDestination.name) {
+            Log.i("auth_state", authState.toString())
+            when (authState) {
+                AuthState.Authenticated -> {
+                    navController.navigate(Destinations.HOME.route) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+
+                AuthState.UnAuthenticated -> {
+                    navController.navigate(Routes.LOGIN_SCREEN.name) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+        }
+
         Destinations.entries.forEach { destination ->
             composable(destination.route) {
-                val articlesViewModel: ArticlesViewModel = koinViewModel()
-                val articlesScreenUiState by articlesViewModel.uiState.collectAsState()
+
                 when (destination) {
                     Destinations.HOME -> {
                         ArticlesScreen(
@@ -307,14 +334,48 @@ fun BloggingPlatformAppNavHost(
         composable(Routes.LOGIN_SCREEN.name) {
             LoginScreen(
                 navController = navController,
-                viewModel = loginViewModel,
+                loginViewModel = loginViewModel,
                 uiState = loginScreenUiState,
                 modifier = modifier
             )
         }
 
         composable(Routes.REGISTER_SCREEN.name) {
-            RegisterScreen()
+            val registerViewModel = koinViewModel<RegisterViewModel>()
+            val registerScreenState by registerViewModel.uiState.collectAsState()
+
+            RegisterScreen(
+                navController = navController,
+                registerViewModel = registerViewModel,
+                uiState = registerScreenState,
+                modifier = modifier
+            )
+        }
+    }
+}
+
+@Composable
+private fun RootGraphRedirection(
+    authState: AuthState,
+    navController: NavHostController,
+    startDestination: Routes
+) {
+    LaunchedEffect(authState) {
+        Log.i("auth_state", "auth launched again")
+        when (authState) {
+            AuthState.Authenticated -> {
+                navController.navigate(Destinations.HOME.route) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+
+            AuthState.UnAuthenticated -> {
+                navController.navigate(Routes.LOGIN_SCREEN.name) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
         }
     }
 }
@@ -326,7 +387,8 @@ enum class Routes(
     ARTICLE_EDIT_SCREEN("editArticle"),
     ARTICLE_CREATE_SCREEN("createArticle"),
     LOGIN_SCREEN("login"),
-    REGISTER_SCREEN("register")
+    REGISTER_SCREEN("register"),
+    ROOT("root")
 }
 
 enum class Destinations(

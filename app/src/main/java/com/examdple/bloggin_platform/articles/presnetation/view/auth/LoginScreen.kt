@@ -1,6 +1,9 @@
 package com.examdple.bloggin_platform.articles.presnetation.view.auth
 
+import android.content.Context
 import android.util.Log
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -17,23 +21,28 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.navigation.NavHostController
 import com.examdple.bloggin_platform.Destinations
 import com.examdple.bloggin_platform.R
 import com.examdple.bloggin_platform.Routes
 import com.examdple.bloggin_platform.articles.presnetation.state.auth.LoginScreenState
+import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.AuthState
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.LoginViewModel
+import org.koin.core.logger.MESSAGE
 
 @Composable
 fun LoginScreen(
     navController: NavHostController,
-    viewModel: LoginViewModel,
+    loginViewModel: LoginViewModel,
     uiState: LoginScreenState,
     modifier: Modifier = Modifier
 ) {
@@ -45,33 +54,33 @@ fun LoginScreen(
             .padding(horizontal = dimensionResource(R.dimen.large))
     ) {
         TextField(
-            value = uiState.username ?: "",
-            onValueChange = viewModel::onUsernameChange,
+            value = uiState.username,
+            onValueChange = loginViewModel::onUsernameChange,
             label = { Text("Username") },
-            placeholder = { Text("Enter you username") },
+            placeholder = { Text("Enter your username") },
             singleLine = true,
             shape = MaterialTheme.shapes.small,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            isError = !uiState.usernameError.isNullOrBlank(),
+            supportingText = { uiState.usernameError?.let { Text(it) } }
         )
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
         TextField(
-            value = uiState.password ?: "",
-            onValueChange = viewModel::onPasswordChange,
+            value = uiState.password,
+            onValueChange = loginViewModel::onPasswordChange,
             label = { Text("Password") },
-            placeholder = { Text("Enter you password") },
+            placeholder = { Text("Enter your password") },
             shape = MaterialTheme.shapes.small,
             maxLines = 20,
             visualTransformation = PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            isError = !uiState.passwordError.isNullOrBlank(),
+            supportingText = { uiState.passwordError?.let { Text(it) } }
         )
-
         Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
         Button(
-            onClick = {
-                viewModel.login()
-                Log.i("LOGIN", "Login button clicked")
-                Log.i("LOGIN", "${uiState.isAuthenticated}")
-            },
+            enabled = uiState.usernameError.isNullOrEmpty() && uiState.passwordError.isNullOrEmpty(),
+            onClick = { loginViewModel.login() },
             modifier = Modifier.fillMaxWidth()
         ) {
             if (uiState.isLoading) {
@@ -79,7 +88,7 @@ fun LoginScreen(
                     color = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier
                         .padding(horizontal = dimensionResource(R.dimen.medium))
-                        .size(25.dp)
+                        .size(dimensionResource(R.dimen.medium))
                 )
             }
             Text("Login")
@@ -92,22 +101,27 @@ fun LoginScreen(
                 style = MaterialTheme.typography.bodySmall
             )
             TextButton(
-                onClick = { /** navController.navigate(Routes.REGISTER_SCREEN.name) **/ },
+                onClick = {
+                    navController.navigate(Routes.REGISTER_SCREEN.name) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                },
                 shape = MaterialTheme.shapes.small,
                 modifier = Modifier.padding(start = dimensionResource(R.dimen.small))
             ) { Text("Register") }
         }
 
-        /**
-         * if user is authenticated, navigate to home screen
-         */
-        navigateToHomeScreen(uiState, navController)
+        uiState.error?.let {
+            ErrorToast(LocalContext.current, it)
+        }
     }
 }
 
-private fun navigateToHomeScreen(
-    uiState: LoginScreenState,
-    navController: NavHostController
+@Composable
+fun ErrorToast(
+    context: Context,
+    message: String?,
 ) {
-    if (uiState.isAuthenticated) navController.navigate(route = Destinations.HOME.route)
+    Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 }

@@ -1,8 +1,10 @@
 package com.examdple.bloggin_platform.articles.data.datasource.dataStore
 
+import kotlinx.coroutines.flow.Flow
+
 interface TokensDataStore {
-    suspend fun getAccessToken(): String
-    suspend fun getRefreshToken(): String
+    val accessToken: Flow<String>
+    val refreshToken: Flow<String>
     suspend fun saveTokens(accessToken: String, refreshToke: String)
     suspend fun removeTokens()
 }

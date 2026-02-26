@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">bloggin-platform</string>
-    <string name="search">search</string>
+    <string name="logout">logout</string>
     <string name="add_article">add article</string>
     <string name="back_to_home">back to home</string>
     <string name="articles">Articles</string>

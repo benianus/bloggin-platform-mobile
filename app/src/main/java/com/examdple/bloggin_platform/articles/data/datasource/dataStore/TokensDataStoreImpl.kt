@@ -1,26 +1,32 @@
 package com.examdple.bloggin_platform.articles.data.datasource.dataStore
 
+import android.content.Context
 import android.util.Log
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import okio.IOException
 
 class TokensDataStoreImpl(
-    private val dataStore: DataStore<Preferences>
+    context: Context
 ) : TokensDataStore {
     companion object {
         val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
         const val TAG = "tokens_data_store"
+        const val TOKENS_PREFERENCE_NAME = "tokens_preferences"
     }
 
-    override suspend fun getAccessToken(): String = dataStore.data
+    private val Context.tokensDataStore: DataStore<Preferences> by preferencesDataStore(
+        name = TOKENS_PREFERENCE_NAME
+    )
+    private val dataStore = context.tokensDataStore
+    override val accessToken = dataStore.data
         .catch {
             if (it is IOException) {
                 Log.i(TAG, "Error reading preferences")
@@ -30,9 +36,9 @@ class TokensDataStoreImpl(
             }
         }.map { preferences ->
             preferences[ACCESS_TOKEN] ?: ""
-        }.first()
+        }
 
-    override suspend fun getRefreshToken(): String = dataStore.data
+    override val refreshToken = dataStore.data
         .catch {
             if (it is IOException) {
                 Log.i(TAG, "Error reading preferences")
@@ -42,7 +48,7 @@ class TokensDataStoreImpl(
             }
         }.map { preferences ->
             preferences[REFRESH_TOKEN] ?: ""
-        }.first()
+        }
 
     override suspend fun saveTokens(accessToken: String, refreshToke: String) {
         dataStore.edit { preferences ->

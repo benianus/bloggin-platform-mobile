@@ -53,11 +53,11 @@ class ArticleRepositoryImpl(
         articleDao.findAllFavorites().map { it.toModel() }
 
     override suspend fun toggleArticleAsFavorite(article: Article) {
+        articleDao.toggleArticleAsFavorite(article.toFavoriteEntity())
         articleApiService.toggleArticleAsFavorite(
             article = article.toUpdateFavoriteDto(),
             id = article.id
         )
-        articleDao.toggleArticleAsFavorite(article.toFavoriteEntity())
     }
 }
 

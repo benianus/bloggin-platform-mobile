@@ -16,7 +16,7 @@ class BloggingPlatformApplication : Application() {
             androidContext(this@BloggingPlatformApplication)
             analytics()
             modules(
-                appModule(this@BloggingPlatformApplication),
+                appModule(),
                 coroutinesDispatchersModule(),
             )
         }
