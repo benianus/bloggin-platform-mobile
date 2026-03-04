@@ -42,7 +42,11 @@ class EditArticleViewModel(
     fun onTitleChange(title: String) {
         _uiState.update {
             it.copy(
-                title = title
+                title = title,
+                titleError = when {
+                    title.isBlank() -> "Title cannot be blank"
+                    else -> null
+                }
             )
         }
     }
@@ -50,7 +54,11 @@ class EditArticleViewModel(
     fun onContentChange(content: String) {
         _uiState.update {
             it.copy(
-                content = content
+                content = content,
+                contentError = when {
+                    content.isBlank() -> "Title cannot be blank"
+                    else -> null
+                }
             )
         }
     }

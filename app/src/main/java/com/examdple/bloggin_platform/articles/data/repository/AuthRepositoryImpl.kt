@@ -2,12 +2,14 @@ package com.examdple.bloggin_platform.articles.data.repository
 
 import android.util.Log
 import com.examdple.bloggin_platform.articles.data.datasource.dataStore.TokensDataStore
-import com.examdple.bloggin_platform.articles.data.datasource.dataStore.TokensDataStoreImpl
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.AuthApiService
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.LoginResponseDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RefreshTokenRequestDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RefreshTokenResponseDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RegisterResponseDto
 import com.examdple.bloggin_platform.articles.domain.model.User
 import com.examdple.bloggin_platform.core.mapper.toLoginRequestDto
-import kotlinx.coroutines.flow.firstOrNull
+import com.examdple.bloggin_platform.core.mapper.toRegisterRequestDto
 
 class AuthRepositoryImpl(
     private val authApiService: AuthApiService,
@@ -17,14 +19,27 @@ class AuthRepositoryImpl(
         authApiService.login(user.toLoginRequestDto())?.let { tokens ->
             tokensDataStore.saveTokens(
                 accessToken = tokens.accessToken,
-                refreshToke = tokens.refreshToken
+                refreshToke = tokens.refreshToken,
             )
-            Log.i("TOKENS", "Tokens saved ${tokensDataStore.refreshToken.firstOrNull()}")
-            Log.i("TOKENS", "Tokens saved ${tokensDataStore.accessToken.firstOrNull()}")
             tokens
         }
 
     override suspend fun logout() = tokensDataStore.removeTokens()
+    override suspend fun register(user: User): RegisterResponseDto? {
+        return authApiService.register(user.toRegisterRequestDto())
+    }
+
+    override suspend fun refresh(
+        refreshTokenRequestDto: RefreshTokenRequestDto
+    ): RefreshTokenResponseDto? =
+        authApiService.refresh(refreshTokenRequestDto)?.let {
+            tokensDataStore.saveTokens(
+                accessToken = it.accessToken,
+                refreshToke = it.refreshToken
+            )
+            it
+        }
+
 }
 
 

@@ -50,11 +50,13 @@ private fun CreateForm(
             TextField(
                 value = uiState.title,
                 onValueChange = viewModel::onTitleChange,
+                modifier = Modifier.fillMaxWidth(),
                 label = { Text("Title") },
                 placeholder = { Text("Enter article title") },
                 singleLine = true,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
+                isError = !uiState.titleError.isNullOrBlank(),
+                supportingText = { uiState.titleError?.let { Text(uiState.titleError) } }
             )
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
             TextField(
@@ -64,7 +66,9 @@ private fun CreateForm(
                 placeholder = { Text("Enter article content") },
                 shape = MaterialTheme.shapes.small,
                 maxLines = 20,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = !uiState.contentError.isNullOrBlank(),
+                supportingText = { uiState.contentError?.let { Text(uiState.contentError) } }
             )
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
             Row(
@@ -80,6 +84,7 @@ private fun CreateForm(
                             Destinations.HOME.route
                         )
                     },
+                    enabled = uiState.titleError.isNullOrEmpty() && uiState.contentError.isNullOrEmpty(),
                     shape = MaterialTheme.shapes.small
                 ) {
                     Text(stringResource(R.string.save))

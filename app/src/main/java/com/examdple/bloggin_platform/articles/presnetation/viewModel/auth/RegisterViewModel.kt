@@ -3,6 +3,7 @@ package com.examdple.bloggin_platform.articles.presnetation.viewModel.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.examdple.bloggin_platform.articles.domain.AuthService
+import com.examdple.bloggin_platform.articles.domain.model.User
 import com.examdple.bloggin_platform.articles.presnetation.state.auth.RegisterScreenState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
@@ -30,80 +31,41 @@ class RegisterViewModel(
         }
 
     fun onUsernameChange(username: String) {
-        when {
-            username.isBlank() -> {
-                updateUsernameState(username, "Username cannot be blank")
-            }
-
-            username.length < 3 -> {
-                updateUsernameState(username, "Username must be at least 3 characters")
-            }
-
-            else -> {
-                updateUsernameState(username, null)
-            }
+        _uiState.update {
+            it.copy(
+                username = username,
+                usernameError = when {
+                    username.isBlank() -> "Username cannot be blank"
+                    username.length < 3 -> "Username must be at least 3 characters"
+                    else -> null
+                }
+            )
         }
     }
 
     fun onPasswordChange(password: String) {
-        when {
-            password.isBlank() -> {
-                updatePasswordState(password, "password should not be blank")
-            }
-
-            password.length < 8 -> {
-                updatePasswordState(password, "password should be at least 8 characters")
-            }
-
-            else -> {
-                updatePasswordState(password, null)
-            }
+        _uiState.update {
+            it.copy(
+                password = password,
+                passwordError = when {
+                    password.isBlank() -> "password should not be blank"
+                    password.length < 8 -> "password should be at least 8 characters"
+                    else -> null
+                }
+            )
         }
     }
 
     fun onConfirmPasswordChange(password: String) {
-        when {
-            password.isBlank() -> {
-                updatePasswordConfirmationState(password, "password should not be blank")
-            }
-
-            password != _uiState.value.password -> {
-                updatePasswordConfirmationState(password, "Passwords do not match")
-            }
-
-            password.length < 8 -> {
-                updatePasswordState(password, "password should be at least 8 characters")
-            }
-
-            else -> {
-                updatePasswordConfirmationState(password, null)
-            }
-        }
-    }
-
-    private fun updateUsernameState(username: String, message: String?) {
-        _uiState.update {
-            it.copy(
-                username = username,
-                usernameError = message
-            )
-        }
-    }
-
-    private fun updatePasswordState(password: String, message: String?) {
-        _uiState.update {
-            it.copy(
-                password = password,
-                passwordError = message
-            )
-        }
-    }
-
-    private fun updatePasswordConfirmationState(password: String, message: String?) {
         _uiState.update {
             it.copy(
                 passwordConfirmation = password,
-                passwordConfirmationError = message
+                passwordConfirmationError = when {
+                    password.isBlank() -> "password should not be blank"
+                    password != _uiState.value.password -> "Passwords do not match"
+                    password.length < 8 -> "password should be at least 8 characters"
+                    else -> null
+                }
             )
         }
     }
@@ -116,7 +78,27 @@ class RegisterViewModel(
         }
 
         viewModelScope.launch(dispatcher + coroutineErrorHandler) {
+            authService.register(
+                User(
+                    username = _uiState.value.username,
+                    password = _uiState.value.password,
+                )
+            )?.let {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        error = null
+                    )
+                }
+                return@launch
+            }
 
+            _uiState.update {
+                it.copy(
+                    error = "Something went wrong",
+                    isLoading = false
+                )
+            }
         }
     }
 }

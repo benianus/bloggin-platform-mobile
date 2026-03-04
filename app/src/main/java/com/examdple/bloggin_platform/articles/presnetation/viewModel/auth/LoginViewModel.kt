@@ -42,9 +42,6 @@ class LoginViewModel(
             initialValue = AuthState.UnAuthenticated
         )
 
-    val isFormValid: Boolean =
-        uiState.value.usernameError.isNullOrEmpty() && uiState.value.passwordError.isNullOrEmpty()
-
     val coroutineErrorHandler =
         CoroutineExceptionHandler { _, throwable ->
             throwable.printStackTrace()
@@ -57,43 +54,25 @@ class LoginViewModel(
         }
 
     fun onUsernameChange(username: String) {
-        when {
-            username.isBlank() -> {
-                updateUsernameState(username, "Username cannot be blank")
-            }
-
-            else -> {
-                updateUsernameState(username, null)
-            }
-        }
-    }
-
-    fun onPasswordChange(password: String) {
-        when {
-            password.isBlank() -> {
-                updatePasswordState(password, "password should not be blank")
-            }
-
-            else -> {
-                updatePasswordState(password, null)
-            }
-        }
-    }
-
-    private fun updateUsernameState(username: String, message: String?) {
         _uiState.update {
             it.copy(
                 username = username,
-                usernameError = message
+                usernameError = when {
+                    username.isBlank() -> "Username cannot be blank"
+                    else -> null
+                }
             )
         }
     }
 
-    private fun updatePasswordState(password: String, message: String?) {
+    fun onPasswordChange(password: String) {
         _uiState.update {
             it.copy(
                 password = password,
-                passwordError = message
+                passwordError = when {
+                    password.isBlank() -> "password should not be blank"
+                    else -> null
+                }
             )
         }
     }
@@ -112,7 +91,6 @@ class LoginViewModel(
                     password = _uiState.value.password,
                 )
             )?.let {
-                Log.i("LOGIN", "Login successful")
                 _uiState.update { state ->
                     state.copy(
                         isLoading = false
@@ -122,7 +100,6 @@ class LoginViewModel(
             }
 
             // in case of error
-            Log.i("LOGIN", "login failed")
             _uiState.update {
                 it.copy(
                     error = "invalid credentials",

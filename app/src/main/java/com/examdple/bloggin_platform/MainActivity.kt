@@ -35,6 +35,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.examdple.bloggin_platform.articles.presnetation.state.article.ArticlesScreenState
 import com.examdple.bloggin_platform.articles.presnetation.view.atricle.ArticleCreateScreen
 import com.examdple.bloggin_platform.articles.presnetation.view.atricle.ArticleDetailsScreen
 import com.examdple.bloggin_platform.articles.presnetation.view.atricle.ArticleEditScreen
@@ -54,9 +55,11 @@ import com.examdple.bloggin_platform.core.theme.BloggingPlatformTheme
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.compose.viewmodel.koinViewModel
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
     val loginViewModel: LoginViewModel by viewModel()
+    val articlesViewModel: ArticlesViewModel by viewModel()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -100,6 +103,7 @@ class MainActivity : ComponentActivity() {
                 ) { innerPadding ->
                     BloggingPlatformAppNavHost(
                         loginViewModel = loginViewModel,
+                        articlesViewModel = articlesViewModel,
                         navController = navController,
                         startDestination = startDestination,
                         modifier = Modifier
@@ -208,14 +212,14 @@ fun ArticlesTopAppBar(
 @Composable
 fun BloggingPlatformAppNavHost(
     loginViewModel: LoginViewModel,
+    articlesViewModel: ArticlesViewModel,
     navController: NavHostController,
     startDestination: Routes,
     modifier: Modifier = Modifier
 ) {
     val authState by loginViewModel.authState.collectAsState()
     val loginScreenUiState by loginViewModel.uiState.collectAsState()
-    val articlesViewModel: ArticlesViewModel = koinViewModel()
-    val articlesScreenUiState by articlesViewModel.uiState.collectAsState()
+    val articlesScreenUiState: ArticlesScreenState by articlesViewModel.uiState.collectAsState()
 
     // after logout launch
     RootGraphRedirection(authState, navController, startDestination)
@@ -246,7 +250,6 @@ fun BloggingPlatformAppNavHost(
 
         Destinations.entries.forEach { destination ->
             composable(destination.route) {
-
                 when (destination) {
                     Destinations.HOME -> {
                         ArticlesScreen(
@@ -267,7 +270,7 @@ fun BloggingPlatformAppNavHost(
 
                         ArticlesFavoriteScreen(
                             navController = navController,
-                            viewModel = favoriteArticlesViewModel,
+                            favoriteArticlesViewModel = favoriteArticlesViewModel,
                             articlesViewModel = articlesViewModel,
                             uiState = favoriteArticlesScreenUiState,
                             modifier = modifier

@@ -3,6 +3,7 @@ package com.examdple.bloggin_platform.articles.presnetation.viewModel.article
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.examdple.bloggin_platform.articles.domain.ArticleService
+import com.examdple.bloggin_platform.articles.domain.model.Article
 import com.examdple.bloggin_platform.articles.presnetation.state.article.ArticlesScreenState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +20,22 @@ class FavoriteArticlesViewModel(
 
     init {
         loadFavoriteArticles()
+    }
+
+    fun changeCurrentArticle(article: Article) {
+        _uiState.update {
+            it.copy(
+                article = article
+            )
+        }
+    }
+
+    fun changeShowDialogState(state: Boolean) {
+        _uiState.update {
+            it.copy(
+                showDialog = state
+            )
+        }
     }
 
     private fun loadFavoriteArticles() {

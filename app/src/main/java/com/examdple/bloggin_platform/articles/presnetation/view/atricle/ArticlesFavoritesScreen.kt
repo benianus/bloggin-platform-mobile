@@ -1,8 +1,11 @@
 package com.examdple.bloggin_platform.articles.presnetation.view.atricle
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavHostController
@@ -15,29 +18,46 @@ import com.examdple.bloggin_platform.articles.presnetation.viewModel.article.Fav
 @Composable
 fun ArticlesFavoriteScreen(
     navController: NavHostController,
-    viewModel: FavoriteArticlesViewModel,
+    favoriteArticlesViewModel: FavoriteArticlesViewModel,
     articlesViewModel: ArticlesViewModel,
     uiState: ArticlesScreenState,
     modifier: Modifier = Modifier,
     onClickArticle: (String) -> Unit,
 ) {
-
+    var showDialog by remember { mutableStateOf(false) }
+    
     ArticlesItemsList(
         uiState = uiState,
         modifier = modifier,
         onClickArticle = onClickArticle,
-        onFavoriteClick = {
-            articlesViewModel.toggleArticleAsFavorite(it)
-        },
+        onFavoriteClick = articlesViewModel::toggleArticleAsFavorite,
         onDeleteArticle = {
-            articlesViewModel.changeShowDialogState(true)
-            articlesViewModel.deleteArticle(it)
+            articlesViewModel.changeCurrentArticle(it)
+            showDialog = true
         },
         onEditArticle = { articleId ->
             navController.navigate(route = "${Routes.ARTICLE_EDIT_SCREEN.name}/${articleId}")
         }
     )
 
-    AlertDialogController(uiState, articlesViewModel)
+
+    when {
+        showDialog -> {
+            AlertDialogItem(
+                icon = painterResource(R.drawable.baseline_delete_24),
+                contentDescription = "delete",
+                title = "Alert!",
+                text = "Are you sure?",
+                onConfirm = {
+                    showDialog = false
+                    articlesViewModel.deleteArticle(uiState.article)
+                },
+                onDismiss = {
+                    showDialog = false
+                },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
 
 }

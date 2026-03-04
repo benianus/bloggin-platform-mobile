@@ -1,5 +1,6 @@
 package com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase
 
+import android.util.Log
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleCreateDto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleDto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.ArticleIsFavoriteUpdateDto
@@ -49,6 +50,7 @@ class ArticleApiServiceImpl(
             }
             response.body()
         } catch (e: Exception) {
+            Log.i("article_api_service", "save: ${e.message}")
             e.printStackTrace()
         }
     }
@@ -80,9 +82,11 @@ class ArticleApiServiceImpl(
         article: ArticleIsFavoriteUpdateDto,
         id: String
     ) {
+        Log.i("Article", article.toString())
+        Log.i("Article_Id", id)
         try {
             val response =
-                client.put("${BASE_URL}/articles/${id}/is-favorite") {
+                client.put("${BASE_URL}/articles/7e87fcc0-ca96-4fad-a0f3-f0fe26c8ef41/is-favorite") {
                     contentType(ContentType.Application.Json)
                     setBody(article)
                 }

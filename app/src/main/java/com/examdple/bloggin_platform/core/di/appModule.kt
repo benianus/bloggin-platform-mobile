@@ -45,7 +45,7 @@ fun appModule() = module {
 
     viewModel { ArticlesViewModel(get(), get(named(CoDispatchers.IO))) }
     viewModel { ArticleDetailsViewModel(get(), get(named(CoDispatchers.IO)), get()) }
-    viewModel { CreateArticleViewModel(get(), get(named(CoDispatchers.IO))) }
+    viewModel { CreateArticleViewModel(get(), get(named(CoDispatchers.IO)), get()) }
     viewModel { FavoriteArticlesViewModel(get(), get(named(CoDispatchers.IO))) }
     viewModel { EditArticleViewModel(get(), get(named(CoDispatchers.IO)), get()) }
 

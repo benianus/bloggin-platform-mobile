@@ -1,6 +1,5 @@
 package com.examdple.bloggin_platform.articles.presnetation.view.auth
 
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,17 +16,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.examdple.bloggin_platform.R
 import com.examdple.bloggin_platform.Routes
 import com.examdple.bloggin_platform.articles.presnetation.state.auth.RegisterScreenState
 import com.examdple.bloggin_platform.articles.presnetation.viewModel.auth.RegisterViewModel
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
 
 @Composable
 fun RegisterScreen(
@@ -36,6 +38,8 @@ fun RegisterScreen(
     uiState: RegisterScreenState,
     modifier: Modifier = Modifier
 ) {
+    val coroutineScope = rememberCoroutineScope()
+
     Column(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -85,7 +89,12 @@ fun RegisterScreen(
             enabled = uiState.usernameError.isNullOrEmpty()
                     && uiState.passwordError.isNullOrEmpty()
                     && uiState.passwordConfirmationError.isNullOrEmpty(),
-            onClick = { registerViewModel.register() },
+            onClick = {
+                registerViewModel.register()
+                if (uiState.error == null) {
+                    navController.navigate(Routes.LOGIN_SCREEN.name)
+                }
+            },
             modifier = Modifier.fillMaxWidth()
         ) {
             if (uiState.isLoading) {
@@ -116,5 +125,8 @@ fun RegisterScreen(
                 modifier = Modifier.padding(start = dimensionResource(R.dimen.small))
             ) { Text("Sing in") }
         }
+
+        // show toast in case of error
+        uiState.error?.let { Toast(LocalContext.current, it) }
     }
 }

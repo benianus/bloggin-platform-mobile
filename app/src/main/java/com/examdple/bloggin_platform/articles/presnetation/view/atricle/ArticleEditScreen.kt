@@ -44,7 +44,9 @@ fun ArticleEditScreen(
                 placeholder = { Text("Enter article title") },
                 singleLine = true,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = !uiState.titleError.isNullOrBlank(),
+                supportingText = { uiState.titleError?.let { Text(uiState.titleError) } }
             )
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
             TextField(
@@ -54,7 +56,9 @@ fun ArticleEditScreen(
                 placeholder = { Text("Enter article content") },
                 shape = MaterialTheme.shapes.small,
                 maxLines = 20,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                isError = !uiState.contentError.isNullOrBlank(),
+                supportingText = { uiState.contentError?.let { Text(uiState.contentError) } }
             )
             Spacer(modifier = Modifier.height(dimensionResource(R.dimen.medium)))
             Row(
@@ -74,6 +78,7 @@ fun ArticleEditScreen(
                             Destinations.HOME.route
                         )
                     },
+                    enabled = uiState.titleError.isNullOrEmpty() && uiState.contentError.isNullOrEmpty(),
                     shape = MaterialTheme.shapes.small
                 ) {
                     Text(stringResource(R.string.save))

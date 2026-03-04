@@ -38,5 +38,8 @@ interface ArticleDao {
     fun findAllFavorites(): Flow<List<ArticleEntity>>
 
     @Update(entity = ArticleEntity::class)
-    fun toggleArticleAsFavorite(articleFavoriteEntity: ArticleFavoriteEntity)
+    suspend fun toggleArticleAsFavorite(articleFavoriteEntity: ArticleFavoriteEntity)
+
+    @Query("delete from articles")
+    suspend fun deleteAll()
 }

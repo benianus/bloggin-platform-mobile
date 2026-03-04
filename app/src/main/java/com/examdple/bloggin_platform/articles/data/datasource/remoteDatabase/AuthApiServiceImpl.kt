@@ -1,15 +1,17 @@
 package com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase
 
-import android.util.Log
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.GlobalResponse
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.LoginRequestDto
 import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.LoginResponseDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RefreshTokenRequestDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RefreshTokenResponseDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RegisterRequestDto
+import com.examdple.bloggin_platform.articles.data.datasource.remoteDatabase.dto.RegisterResponseDto
 import com.examdple.bloggin_platform.core.util.BASE_URL
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 
@@ -18,14 +20,35 @@ class AuthApiServiceImpl(
 ) : AuthApiService {
     override suspend fun login(loginRequestDto: LoginRequestDto): LoginResponseDto? {
         return try {
-            val response = client.post("${BASE_URL}/auth/login") {
+            client.post("${BASE_URL}/auth/login") {
                 contentType(ContentType.Application.Json)
                 setBody(loginRequestDto)
-            }
-            Log.i("LOGIN_RESPONSE", response.bodyAsText())
-            response.body<GlobalResponse<LoginResponseDto>>().data
+            }.body<GlobalResponse<LoginResponseDto>>().data
         } catch (e: Exception) {
-            Log.i("LOGIN_ERROR", e.message ?: "")
+            e.printStackTrace()
+            null
+        }
+    }
+
+    override suspend fun register(registerRequestDto: RegisterRequestDto): RegisterResponseDto? {
+        return try {
+            client.post("${BASE_URL}/auth/register") {
+                contentType(ContentType.Application.Json)
+                setBody(registerRequestDto)
+            }.body<GlobalResponse<RegisterResponseDto>>().data
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
+    override suspend fun refresh(refreshTokenRequest: RefreshTokenRequestDto): RefreshTokenResponseDto? {
+        return try {
+            client.post("") {
+                contentType(ContentType.Application.Json)
+                setBody(refreshTokenRequest)
+            }.body<GlobalResponse<RefreshTokenResponseDto>>().data
+        } catch (e: Exception) {
             e.printStackTrace()
             null
         }
